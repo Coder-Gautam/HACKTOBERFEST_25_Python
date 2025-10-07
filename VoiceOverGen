@@ -1,0 +1,47 @@
+import argparse
+from gtts import gTTS
+import os
+
+def create_voiceover(text, output_file='voiceover.mp3', lang='en', slow=False):
+"""
+Generate a voice-over audio file from the given text using Google Text-to-Speech.
+
+Args:
+text (str): The text to convert to speech.
+output_file (str): The output MP3 file name (default: 'voiceover.mp3').
+lang (str): Language code (default: 'en' for English).
+slow (bool): If True, use slower speech rate (default: False).
+"""
+try:
+tts = gTTS(text=text, lang=lang, slow=slow)
+tts.save(output_file)
+print(f"Voice-over saved to '{output_file}'")
+
+# Optional: Open the file with default audio player (platform-dependent)
+if os.name == 'nt': # Windows
+os.startfile(output_file)
+elif os.name == 'posix': # macOS/Linux
+os.system(f'open "{output_file}"' if os.uname().sysname == 'Darwin' else f'xdg-open "{output_file}"')
+
+except Exception as e:
+print(f"Error generating voice-over: {e}")
+
+if __name__ == "__main__":
+parser = argparse.ArgumentParser(description="A simple Python tool for text-to-speech voice-over.")
+parser.add_argument("text", type=str, help="The text to convert to voice-over.")
+parser.add_argument("-o", "--output", type=str, default="voiceover.mp3", help="Output MP3 file name (default: voiceover.mp3).")
+parser.add_argument("-l", "--lang", type=str, default="en", help="Language code (default: en).")
+parser.add_argument("-s", "--slow", action="store_true", help="Use slower speech rate.")
+
+args = parser.parse_args()
+create_voiceover(args.text, args.output, args.lang, args.slow)
+
+
+
+# Quick Setup & Usage --->
+
+# Install dependencies: Run pip install gtts (requires internet for Google's API).
+# Run the tool:
+# Basic: python voiceover_gen.py "Hello, this is a test voice-over!"
+# Outputs voiceover.mp3 and auto-plays it.
+# With options: python voiceover_gen.py "Your text here" -o my_audio.mp3 -l es -s Uses Spanish (es), slow speed, saves as my_audio.mp3.
